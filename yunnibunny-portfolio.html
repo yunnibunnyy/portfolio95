@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>YUNNIBUNNY.EXE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --desktop:#008080;
+  --win:#c0c0c0;
+  --win-dark:#808080;
+  --win-darker:#404040;
+  --win-light:#ffffff;
+  --win-black:#000000;
+  --title-bg:linear-gradient(90deg,#000080,#1084d0);
+  --title-inactive:#808080;
+  --btn:#c0c0c0;
+  --inset: inset 2px 2px 0 #808080, inset -2px -2px 0 #fff;
+  --raised: inset -2px -2px 0 #808080, inset 2px 2px 0 #fff;
+  --pressed: inset 2px 2px 0 #000, inset -2px -2px 0 #c0c0c0;
+  --pink:#ff69b4;
+  --blue:#000080;
+  --selection:#000080;
+}
+
+html,body{width:100%;min-height:100vh;}
+
+body{
+  background:var(--desktop);
+  font-family:'VT323',monospace;
+  font-size:16px;
+  cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpolygon points='0,0 0,12 3,9 5,14 7,13 5,8 8,8' fill='white' stroke='black' stroke-width='1'/%3E%3C/svg%3E") 0 0, auto;
+  overflow-x:hidden;
+}
+
+/* ── BOOT / DOS SCREEN ── */
+#bootScreen{
+  position:fixed;inset:0;z-index:9999;
+  background:#000;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  padding:20px;overflow:hidden;
+}
+#bootScreen.gone{display:none;}
+.dos-line{
+  font-family:'VT323',monospace;font-size:18px;
+  color:#aaa;margin:0;line-height:1.5;
+  opacity:0;
+}
+.dos-line.white{color:#fff;}
+.dos-line.cyan{color:#00ffff;}
+.dos-line.yellow{color:#ffff00;}
+.dos-line.green{color:#00ff00;}
+.dos-line.pink{color:#ff69b4;}
+.dos-bios{color:#aaa;font-size:18px;}
+.dos-bar-wrap{margin:10px 0;width:320px;height:18px;border:2px solid #555;background:#000;}
+.dos-bar-fill{height:100%;width:0;background:#00aaff;transition:width .05s;}
+#bootCursor{display:inline-block;width:8px;height:16px;background:#fff;animation:cursorblink .5s step-end infinite;vertical-align:bottom;}
+@keyframes cursorblink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* ── TASKBAR ── */
+#taskbar{
+  position:fixed;bottom:0;left:0;right:0;height:34px;
+  background:var(--win);
+  box-shadow:inset 0 2px 0 #fff, inset 0 -1px 0 #808080;
+  display:flex;align-items:center;gap:4px;padding:0 4px;
+  z-index:1000;
+}
+#startBtn{
+  display:flex;align-items:center;gap:4px;
+  padding:2px 8px;height:26px;
+  background:var(--btn);
+  box-shadow:var(--raised);
+  font-family:'VT323',monospace;font-size:18px;font-weight:bold;
+  cursor:pointer;border:none;
+  user-select:none;
+}
+#startBtn:active,#startBtn.pressed{box-shadow:var(--pressed);}
+#startBtn .win-logo{font-size:18px;}
+.taskbar-sep{width:2px;height:26px;background:var(--win-dark);box-shadow:1px 0 0 #fff;margin:0 3px;}
+.task-btn{
+  display:flex;align-items:center;gap:4px;padding:2px 10px;height:26px;min-width:120px;
+  background:var(--btn);box-shadow:var(--raised);
+  font-family:'VT323',monospace;font-size:16px;cursor:pointer;border:none;
+  white-space:nowrap;overflow:hidden;
+}
+.task-btn:active,.task-btn.active{box-shadow:var(--pressed);background:#b8b8b8;}
+#clock{
+  margin-left:auto;padding:2px 8px;height:26px;
+  background:var(--btn);box-shadow:var(--inset);
+  font-family:'VT323',monospace;font-size:17px;
+  display:flex;align-items:center;gap:6px;
+}
+
+/* ── START MENU ── */
+#startMenu{
+  display:none;position:fixed;bottom:34px;left:0;
+  width:200px;background:var(--win);
+  box-shadow:2px 0 0 #fff, 0 -2px 0 #fff, 2px -2px 0 #fff, 4px 2px 0 #000, 2px 4px 0 #000;
+  z-index:2000;border:2px solid #808080;
+}
+#startMenu.open{display:block;}
+.sm-sidebar{
+  position:absolute;left:0;top:0;bottom:0;width:22px;
+  background:linear-gradient(180deg,#808080,#404040);
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;
+}
+.sm-sidebar span{
+  font-family:'VT323',monospace;font-size:16px;color:#fff;
+  writing-mode:vertical-lr;transform:rotate(180deg);letter-spacing:2px;
+}
+.sm-items{margin-left:22px;}
+.sm-item{
+  display:flex;align-items:center;gap:8px;padding:6px 10px;
+  font-family:'VT323',monospace;font-size:17px;color:#000;
+  cursor:pointer;
+}
+.sm-item:hover{background:var(--blue);color:#fff;}
+.sm-item .sm-icon{font-size:18px;width:20px;text-align:center;}
+.sm-sep{height:2px;background:#808080;margin:2px 0;box-shadow:0 1px 0 #fff;}
+
+/* ── DESKTOP ICONS ── */
+#desktop{
+  position:relative;min-height:calc(100vh - 34px);
+  padding:16px;
+}
+.d-icon{
+  display:inline-flex;flex-direction:column;align-items:center;gap:4px;
+  width:80px;padding:6px 4px;cursor:pointer;
+  position:absolute;
+  user-select:none;
+}
+.d-icon:hover .d-label,.d-icon.selected .d-label{
+  background:var(--blue);color:#fff;
+}
+.d-icon .d-img{font-size:36px;line-height:1;}
+.d-label{
+  font-family:'VT323',monospace;font-size:14px;color:#fff;
+  text-align:center;padding:1px 3px;line-height:1.2;
+  text-shadow:1px 1px 0 #000;
+  word-break:break-word;
+}
+
+/* ── WINDOWS ── */
+.win-window{
+  position:absolute;
+  background:var(--win);
+  border:2px solid #fff;
+  box-shadow:inset -2px -2px 0 #808080, 2px 2px 0 #000;
+  min-width:300px;min-height:200px;
+  display:none;z-index:100;
+}
+.win-window.open{display:block;}
+.win-window.focused{z-index:200;}
+
+.win-titlebar{
+  background:var(--title-bg);
+  padding:3px 4px;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:move;user-select:none;height:22px;
+}
+.win-window.unfocused .win-titlebar{background:var(--title-inactive);}
+.win-title{
+  font-family:'VT323',monospace;font-size:16px;color:#fff;
+  display:flex;align-items:center;gap:6px;
+  pointer-events:none;
+}
+.win-controls{display:flex;gap:2px;}
+.win-btn{
+  width:16px;height:14px;background:var(--btn);
+  box-shadow:var(--raised);border:none;cursor:pointer;
+  font-size:11px;display:flex;align-items:center;justify-content:center;
+  font-family:'VT323',monospace;line-height:1;padding:0;
+}
+.win-btn:active{box-shadow:var(--pressed);}
+
+.win-menubar{
+  background:var(--win);padding:2px 4px;
+  display:flex;gap:0;border-bottom:2px solid #808080;
+  box-shadow:0 1px 0 #fff;
+}
+.win-menu-item{
+  padding:2px 8px;font-family:'VT323',monospace;font-size:16px;
+  cursor:pointer;
+}
+.win-menu-item:hover{background:var(--blue);color:#fff;}
+
+.win-body{
+  padding:8px;overflow:auto;
+  height:calc(100% - 22px - 28px - 24px);
+}
+.win-statusbar{
+  position:absolute;bottom:0;left:0;right:0;height:24px;
+  border-top:2px solid #808080;box-shadow:0 -1px 0 #fff;
+  display:flex;align-items:center;padding:0 6px;gap:6px;
+  font-family:'VT323',monospace;font-size:14px;color:#000;
+}
+.status-panel{
+  padding:1px 6px;box-shadow:var(--inset);font-size:14px;
+}
+
+/* ── WINDOW CONTENT STYLES ── */
+
+/* Profile window */
+.profile-grid{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;}
+.profile-avatar{
+  width:80px;height:80px;background:#000080;
+  border:2px solid #808080;box-shadow:var(--inset);
+  display:flex;align-items:center;justify-content:center;
+  font-size:44px;
+}
+.profile-info{font-family:'VT323',monospace;font-size:16px;line-height:1.7;}
+.profile-info .name{font-size:22px;color:#000080;font-weight:bold;}
+.info-table{width:100%;border-collapse:collapse;margin-top:8px;}
+.info-table td{padding:2px 6px;font-family:'VT323',monospace;font-size:15px;border:1px solid #808080;}
+.info-table td:first-child{background:#000080;color:#fff;width:110px;}
+.xp-wrap{margin-top:8px;}
+.xp-lbl{font-family:'VT323',monospace;font-size:15px;display:flex;justify-content:space-between;}
+.xp-bg{height:16px;background:#000;border:2px solid #808080;box-shadow:var(--inset);margin-top:3px;}
+.xp-fill{height:100%;width:0;background:linear-gradient(90deg,#0000aa,#0055ff);transition:width 1.2s ease;}
+
+/* Skills window */
+.skill-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.skill-name-col{font-family:'VT323',monospace;font-size:16px;width:130px;color:#000;}
+.skill-bar-bg{flex:1;height:16px;background:#000;border:2px solid #808080;box-shadow:var(--inset);}
+.skill-bar-fill{height:100%;width:0;transition:width 1.2s ease;}
+.sb-blue{background:#0000ff;}
+.sb-pink{background:#ff69b4;}
+.sb-green{background:#008000;}
+.sb-yellow{background:#aaaa00;}
+.skill-pct{font-family:'VT323',monospace;font-size:15px;width:36px;text-align:right;}
+
+/* Quests / work */
+.quest-list{display:flex;flex-direction:column;gap:6px;}
+.quest-item{
+  background:#fff;border:2px solid #808080;box-shadow:var(--inset);
+  padding:6px 10px;display:flex;align-items:flex-start;gap:8px;cursor:pointer;
+}
+.quest-item:hover{background:#000080;}
+.quest-item:hover *{color:#fff !important;}
+.quest-icon{font-size:20px;flex-shrink:0;margin-top:2px;}
+.quest-info{flex:1;}
+.quest-title{font-family:'VT323',monospace;font-size:17px;color:#000080;font-weight:bold;}
+.quest-desc{font-family:'VT323',monospace;font-size:14px;color:#444;line-height:1.3;}
+.quest-rank{
+  font-family:'Press Start 2P',monospace;font-size:8px;padding:2px 5px;
+  border:1px solid;flex-shrink:0;margin-top:3px;
+}
+.rank-s{border-color:#cc0000;color:#cc0000;background:#ffe0e0;}
+.rank-a{border-color:#000080;color:#000080;background:#e0e0ff;}
+.rank-b{border-color:#008000;color:#008000;background:#e0ffe0;}
+
+/* Filter buttons */
+.filter-bar{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;}
+.flt-btn{
+  padding:3px 10px;background:var(--btn);box-shadow:var(--raised);
+  font-family:'VT323',monospace;font-size:15px;border:none;cursor:pointer;
+}
+.flt-btn:active,.flt-btn.active{box-shadow:var(--pressed);background:#b0b0b0;}
+
+/* Terminal / code window */
+.terminal-win{
+  background:#000;height:100%;padding:8px;overflow-y:auto;
+  font-family:'VT323',monospace;font-size:16px;color:#aaa;line-height:1.6;
+}
+.t-green{color:#00ff00;} .t-cyan{color:#00ffff;} .t-yellow{color:#ffff00;}
+.t-pink{color:#ff69b4;} .t-white{color:#fff;} .t-blue{color:#5555ff;}
+.t-prompt{color:#00ff00;}
+.terminal-tabs-bar{display:flex;gap:2px;background:#808080;padding:2px;}
+.twtab{padding:2px 10px;background:#c0c0c0;font-family:'VT323',monospace;font-size:15px;cursor:pointer;border:2px solid;border-color:#fff #808080#808080 #fff;}
+.twtab.active{background:#000;color:#00ff00;border-color:#808080 #fff #fff #808080;}
+.cp{display:none;} .cp.active{display:block;}
+
+/* Achievements */
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.ach-card{
+  background:#fff;border:2px solid #808080;box-shadow:var(--inset);
+  padding:6px;display:flex;gap:8px;align-items:center;
+}
+.ach-card.locked{opacity:.4;background:#c0c0c0;}
+.ach-card:not(.locked):hover{background:#000080;color:#fff;}
+.ach-card:not(.locked):hover .ach-title,.ach-card:not(.locked):hover .ach-sub{color:#fff !important;}
+.ach-ico{font-size:24px;flex-shrink:0;}
+.ach-title{font-family:'VT323',monospace;font-size:15px;color:#000080;}
+.ach-sub{font-family:'VT323',monospace;font-size:13px;color:#444;line-height:1.3;}
+.ach-star{font-size:11px;margin-bottom:2px;}
+
+/* Contact */
+.contact-list{display:flex;flex-direction:column;gap:5px;}
+.contact-item{
+  display:flex;align-items:center;gap:8px;padding:5px 8px;
+  background:#fff;border:2px solid #808080;box-shadow:var(--inset);
+  text-decoration:none;color:#000;
+}
+.contact-item:hover{background:#000080;color:#fff;}
+.contact-item:hover span{color:#fff !important;}
+.contact-icon{font-size:20px;width:24px;text-align:center;}
+.contact-name{font-family:'VT323',monospace;font-size:17px;font-weight:bold;}
+.contact-handle{font-family:'VT323',monospace;font-size:14px;color:#444;margin-left:auto;}
+
+/* About / readme */
+.readme{font-family:'VT323',monospace;font-size:16px;line-height:1.8;color:#000;}
+.readme h2{font-size:20px;color:#000080;border-bottom:2px solid #000080;margin-bottom:8px;margin-top:12px;}
+.readme p{margin-bottom:8px;}
+.readme .hl{color:#000080;font-weight:bold;}
+
+/* Secret / easter egg window */
+#secretWin .win-body{text-align:center;background:#000;}
+.secret-ascii{font-family:'VT323',monospace;font-size:18px;color:#ff69b4;line-height:1.3;white-space:pre;}
+.secret-msg{font-family:'VT323',monospace;font-size:20px;color:#ffff00;margin-top:10px;}
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar{width:16px;height:16px;}
+::-webkit-scrollbar-track{background:var(--win);}
+::-webkit-scrollbar-thumb{background:var(--win);box-shadow:var(--raised);}
+::-webkit-scrollbar-button{background:var(--win);box-shadow:var(--raised);display:block;height:16px;}
+
+/* ── DIALOG/ALERT ── */
+#alertBox{
+  display:none;position:fixed;z-index:9000;
+  background:var(--win);border:2px solid #fff;
+  box-shadow:inset -2px -2px 0 #808080,2px 2px 0 #000;
+  min-width:280px;max-width:360px;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+}
+#alertBox.open{display:block;}
+#alertBox .win-titlebar{cursor:default;}
+.alert-body{padding:16px;display:flex;gap:12px;align-items:flex-start;}
+.alert-icon{font-size:32px;}
+.alert-msg{font-family:'VT323',monospace;font-size:17px;color:#000;line-height:1.5;}
+.alert-footer{padding:8px;display:flex;justify-content:center;border-top:2px solid #808080;}
+.alert-ok{
+  padding:4px 24px;background:var(--btn);box-shadow:var(--raised);
+  font-family:'VT323',monospace;font-size:17px;border:none;cursor:pointer;min-width:75px;
+}
+.alert-ok:active{box-shadow:var(--pressed);}
+
+/* konami overlay */
+#konamiWin{display:none;}
+#konamiWin.open{display:block;}
+
+/* ── RIPPLE ── */
+.ripple{position:fixed;border-radius:50%;pointer-events:none;z-index:9990;
+  width:20px;height:20px;margin:-10px 0 0 -10px;
+  border:2px solid var(--pink);opacity:.8;
+  animation:rippleout .4s ease forwards;}
+@keyframes rippleout{to{transform:scale(4);opacity:0;}}
+
+/* ── MARQUEE / TICKER ── */
+.ticker{
+  position:fixed;top:0;left:0;right:0;height:20px;z-index:999;
+  background:#000080;overflow:hidden;display:flex;align-items:center;
+}
+.ticker-inner{
+  white-space:nowrap;font-family:'VT323',monospace;font-size:15px;color:#fff;
+  animation:tickerscroll 30s linear infinite;
+  padding-left:100%;
+}
+@keyframes tickerscroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+/* ── MISC ── */
+.win-icon{font-size:14px;}
+.sep-h{height:2px;background:#808080;box-shadow:0 1px 0 #fff;margin:4px 0;}
+</style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="bootScreen">
+  <div style="color:#fff;font-family:'VT323',monospace;font-size:20px;margin-bottom:6px;">
+    YunniBUNNY BIOS v2.5 — Copyright (C) 2025
+  </div>
+  <div style="color:#aaa;font-family:'VT323',monospace;font-size:17px;margin-bottom:12px;">
+    CPU: BUNNY-486DX @ 66MHz &nbsp;|&nbsp; RAM: ∞ KB OK
+  </div>
+  <div class="dos-bar-wrap"><div class="dos-bar-fill" id="bootBarFill"></div></div>
+  <div style="margin-top:10px;" id="dosLines"></div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    ★ WELCOME TO YUNNIBUNNY.EXE ★ &nbsp;&nbsp;&nbsp; PLAYER ONLINE &nbsp;&nbsp;&nbsp; STATUS: GRINDING &nbsp;&nbsp;&nbsp; OPEN TO COLLABS &nbsp;&nbsp;&nbsp; TRY: TYPING "BUNNY" FOR A SECRET &nbsp;&nbsp;&nbsp; ACHIEVEMENTS: 4/6 UNLOCKED &nbsp;&nbsp;&nbsp; ★ YUNNIBUNNY PORTFOLIO v2.5 ★ &nbsp;&nbsp;&nbsp; GAMER · EDITOR · CODER &nbsp;&nbsp;&nbsp;
+  </div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop" style="padding-top:24px;">
+
+  <!-- DESKTOP ICONS -->
+  <div class="d-icon" style="left:20px;top:30px;" ondblclick="openWin('profileWin')" onclick="selectIcon(this)">
+    <div class="d-img">🐰</div>
+    <div class="d-label">My Profile.exe</div>
+  </div>
+  <div class="d-icon" style="left:20px;top:140px;" ondblclick="openWin('questsWin')" onclick="selectIcon(this)">
+    <div class="d-img">⚔️</div>
+    <div class="d-label">Quests.exe</div>
+  </div>
+  <div class="d-icon" style="left:20px;top:250px;" ondblclick="openWin('codeWin')" onclick="selectIcon(this)">
+    <div class="d-img">💻</div>
+    <div class="d-label">Terminal.exe</div>
+  </div>
+  <div class="d-icon" style="left:20px;top:360px;" ondblclick="openWin('statsWin')" onclick="selectIcon(this)">
+    <div class="d-img">📊</div>
+    <div class="d-label">Stats.exe</div>
+  </div>
+  <div class="d-icon" style="left:20px;top:470px;" ondblclick="openWin('contactWin')" onclick="selectIcon(this)">
+    <div class="d-img">📬</div>
+    <div class="d-label">Contact.exe</div>
+  </div>
+  <div class="d-icon" style="left:110px;top:30px;" ondblclick="openWin('aboutWin')" onclick="selectIcon(this)">
+    <div class="d-img">📄</div>
+    <div class="d-label">README.txt</div>
+  </div>
+  <div class="d-icon" style="left:110px;top:140px;" ondblclick="openWin('achWin')" onclick="selectIcon(this)">
+    <div class="d-img">🏆</div>
+    <div class="d-label">Achievements</div>
+  </div>
+  <div class="d-icon" id="secretIcon" style="left:110px;top:250px;display:none;" ondblclick="openWin('secretWin')" onclick="selectIcon(this)">
+    <div class="d-img">🔒</div>
+    <div class="d-label">secret.exe</div>
+  </div>
+  <div class="d-icon" style="left:110px;top:360px;" ondblclick="openWin('cmdWin')" onclick="selectIcon(this)">
+    <div class="d-img">🖤</div>
+    <div class="d-label">CMD.exe</div>
+  </div>
+  <div class="d-icon" style="right:30px;top:30px;" ondblclick="showAlert('🗑️','The Recycle Bin is empty.\n\nYunnibunny keeps a clean desktop.')" onclick="selectIcon(this)">
+    <div class="d-img">🗑️</div>
+    <div class="d-label">Recycle Bin</div>
+  </div>
+
+  <!-- ── WINDOWS ── -->
+
+  <!-- PROFILE WINDOW -->
+  <div class="win-window open focused" id="profileWin" style="left:200px;top:40px;width:420px;height:300px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'profileWin')">
+      <div class="win-title">🐰 My Profile — yunnibunny</div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="minimizeWin('profileWin')">_</button>
+        <button class="win-btn" onclick="maximizeWin('profileWin')">□</button>
+        <button class="win-btn" style="background:#c0c0c0;font-weight:bold;" onclick="closeWin('profileWin')">✕</button>
+      </div>
+    </div>
+    <div class="win-menubar">
+      <span class="win-menu-item" onclick="showAlert('📁','File operations not available in demo mode.')">File</span>
+      <span class="win-menu-item" onclick="showAlert('ℹ️','yunnibunny — Gamer, Editor, Coder\nVersion 2.5.0')">Help</span>
+    </div>
+    <div class="win-body">
+      <div class="profile-grid">
+        <div class="profile-avatar">🐰</div>
+        <div class="profile-info">
+          <div class="name">YUNNIBUNNY</div>
+          <table class="info-table">
+            <tr><td>CLASS</td><td>Gamer · Editor · Coder</td></tr>
+            <tr><td>RANK</td><td>ELITE III</td></tr>
+            <tr><td>REGION</td><td>Global</td></tr>
+            <tr><td>STATUS</td><td>🟢 Online — Open to collabs</td></tr>
+            <tr><td>PLAYTIME</td><td>∞ hrs</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="xp-wrap">
+        <div class="xp-lbl"><span>XP PROGRESS</span><span>8420 / 10000</span></div>
+        <div class="xp-bg"><div class="xp-fill" data-width="84" id="xpFill"></div></div>
+      </div>
+    </div>
+    <div class="win-statusbar">
+      <div class="status-panel">🐰 yunnibunny</div>
+      <div class="status-panel">Level 42</div>
+    </div>
+  </div>
+
+  <!-- QUESTS WINDOW -->
+  <div class="win-window" id="questsWin" style="left:240px;top:80px;width:460px;height:380px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'questsWin')">
+      <div class="win-title">⚔️ Quests — Active Log</div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="minimizeWin('questsWin')">_</button>
+        <button class="win-btn" onclick="maximizeWin('questsWin')">□</button>
+        <button class="win-btn" style="font-weight:bold;" onclick="closeWin('questsWin')">✕</button>
+      </div>
+    </div>
+    <div class="win-menubar">
+      <span class="win-menu-item">File</span>
+      <span class="win-menu-item">View</span>
+      <span class="win-menu-item">Sort</span>
+    </div>
+    <div class="win-body">
+      <div class="filter-bar">
+        <button class="flt-btn active" data-filter="all" onclick="filterQuests(this,'all')">All</button>
+        <button class="flt-btn" data-filter="editing" onclick="filterQuests(this,'editing')">Editing</button>
+        <button class="flt-btn" data-filter="gaming" onclick="filterQuests(this,'gaming')">Gaming</button>
+        <button class="flt-btn" data-filter="code" onclick="filterQuests(this,'code')">Code</button>
+      </div>
+      <div class="quest-list" id="questList">
+        <div class="quest-item" data-cat="editing">
+          <div class="quest-icon">🎬</div>
+          <div class="quest-info">
+            <div class="quest-title">MONTAGE EDITS</div>
+            <div class="quest-desc">Fast-paced reels with synced cuts & effects that keep viewers locked in.</div>
+          </div>
+          <div class="quest-rank rank-s">S</div>
+        </div>
+        <div class="quest-item" data-cat="gaming">
+          <div class="quest-icon">🎮</div>
+          <div class="quest-info">
+            <div class="quest-title">GAMEPLAY CLIPS</div>
+            <div class="quest-desc">Raw gameplay trimmed to the best moments — no filler, just highlights.</div>
+          </div>
+          <div class="quest-rank rank-a">A</div>
+        </div>
+        <div class="quest-item" data-cat="editing">
+          <div class="quest-icon">✂️</div>
+          <div class="quest-info">
+            <div class="quest-title">FULL PRODUCTION</div>
+            <div class="quest-desc">End-to-end video — recording to export. Grading, sound, pacing, delivery.</div>
+          </div>
+          <div class="quest-rank rank-s">S</div>
+        </div>
+        <div class="quest-item" data-cat="code">
+          <div class="quest-icon">🌐</div>
+          <div class="quest-info">
+            <div class="quest-title">WEB PROJECTS</div>
+            <div class="quest-desc">Building interactive sites from scratch. Clean code, good vibes.</div>
+          </div>
+          <div class="quest-rank rank-a">A</div>
+        </div>
+        <div class="quest-item" data-cat="code">
+          <div class="quest-icon">🤖</div>
+          <div class="quest-info">
+            <div class="quest-title">SCRIPTS & AUTOMATION</div>
+            <div class="quest-desc">Scripts that save time — game tools, file automation, small utilities.</div>
+          </div>
+          <div class="quest-rank rank-b">B</div>
+        </div>
+      </div>
+    </div>
+    <div class="win-statusbar">
+      <div class="status-panel">5 items</div>
+      <div class="status-panel">All categories</div>
+    </div>
+  </div>
+
+  <!-- CODE / TERMINAL WINDOW -->
+  <div class="win-window" id="codeWin" style="left:260px;top:100px;width:480px;height:340px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'codeWin')">
+      <div class="win-title">💻 Terminal — yunnibunny@portfolio</div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="minimizeWin('codeWin')">_</button>
+        <button class="win-btn" onclick="maximizeWin('codeWin')">□</button>
+        <button class="win-btn" style="font-weight:bold;" onclick="closeWin('codeWin')">✕</button>
+      </div>
+    </div>
+    <div class="terminal-tabs-bar">
+      <div class="twtab active" data-tab="intro" onclick="switchTab(this,'intro')">intro.js</div>
+      <div class="twtab" data-tab="stack" onclick="switchTab(this,'stack')">stack.py</div>
+      <div class="twtab" data-tab="vibe" onclick="switchTab(this,'vibe')">vibe.sh</div>
+    </div>
+    <div style="height:calc(100% - 22px - 28px - 24px);overflow:hidden;">
+      <div class="terminal-win" style="height:100%;">
+        <div class="cp active" id="tab-intro">
+<span class="t-cyan">C:\YUNNIBUNNY&gt;</span> <span class="t-white">node intro.js</span><br><br>
+<span class="t-green">// YUNNIBUNNY · DEV PROFILE</span><br><br>
+<span class="t-blue">const</span> <span class="t-pink">player</span> = {<br>
+&nbsp;&nbsp;name: <span class="t-yellow">"yunnibunny"</span>,<br>
+&nbsp;&nbsp;class: [<span class="t-yellow">"gamer"</span>, <span class="t-yellow">"editor"</span>, <span class="t-yellow">"dev"</span>],<br>
+&nbsp;&nbsp;level: <span class="t-cyan">42</span>,<br>
+&nbsp;&nbsp;openToCollabs: <span class="t-cyan">true</span>,<br>
+};<br><br>
+<span class="t-green">→ [PLAYER JOINED] yunnibunny 🐰</span><br>
+<span class="t-cyan">C:\YUNNIBUNNY&gt;</span> <span id="termCursor" style="display:inline-block;width:8px;height:14px;background:#00ff00;animation:cursorblink .5s step-end infinite;vertical-align:bottom;"></span>
+        </div>
+        <div class="cp" id="tab-stack">
+<span class="t-cyan">C:\YUNNIBUNNY&gt;</span> <span class="t-white">python stack.py</span><br><br>
+<span class="t-green"># TECH STACK — LOADOUT</span><br><br>
+<span class="t-pink">weapons</span> = {<br>
+&nbsp;&nbsp;<span class="t-yellow">"primary"</span>: [<span class="t-yellow">"JavaScript"</span>, <span class="t-yellow">"Python"</span>],<br>
+&nbsp;&nbsp;<span class="t-yellow">"secondary"</span>: [<span class="t-yellow">"HTML"</span>, <span class="t-yellow">"CSS"</span>],<br>
+&nbsp;&nbsp;<span class="t-yellow">"tools"</span>: [<span class="t-yellow">"VS Code"</span>, <span class="t-yellow">"Git"</span>],<br>
+}<br><br>
+<span class="t-green">→ [PRIMARY] JavaScript, Python</span><br>
+<span class="t-green">→ [SECONDARY] HTML, CSS</span><br>
+<span class="t-green">→ [TOOLS] VS Code, Git</span><br>
+<span class="t-cyan">C:\YUNNIBUNNY&gt;</span> <span style="display:inline-block;width:8px;height:14px;background:#00ff00;animation:cursorblink .5s step-end infinite;vertical-align:bottom;"></span>
+        </div>
+        <div class="cp" id="tab-vibe">
+<span class="t-cyan">C:\YUNNIBUNNY&gt;</span> <span class="t-white">bash vibe.sh</span><br><br>
+<span class="t-green"># DAILY ROUTINE</span><br><br>
+<span class="t-pink">wake_up</span>() {<br>
+&nbsp;&nbsp;brew_coffee --shots <span class="t-cyan">2</span><br>
+&nbsp;&nbsp;open vscode discord<br>
+}<br><br>
+<span class="t-pink">main_loop</span>() {<br>
+&nbsp;&nbsp;<span class="t-blue">while</span> awake; <span class="t-blue">do</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;game || edit || code<br>
+&nbsp;&nbsp;&nbsp;&nbsp;push_to_github <span class="t-yellow">"wip"</span><br>
+&nbsp;&nbsp;<span class="t-blue">done</span><br>
+}<br><br>
+<span class="t-green">→ VIBE INITIALISED ✓</span><br>
+<span class="t-cyan">C:\YUNNIBUNNY&gt;</span> <span style="display:inline-block;width:8px;height:14px;background:#00ff00;animation:cursorblink .5s step-end infinite;vertical-align:bottom;"></span>
+        </div>
+      </div>
+    </div>
+    <div class="win-statusbar">
+      <div class="status-panel">Ready</div>
+      <div class="status-panel">Ln 1, Col 1</div>
+    </div>
+  </div>
+
+  <!-- STATS WINDOW -->
+  <div class="win-window" id="statsWin" style="left:300px;top:120px;width:400px;height:320px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'statsWin')">
+      <div class="win-title">📊 Player Stats</div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="minimizeWin('statsWin')">_</button>
+        <button class="win-btn" onclick="maximizeWin('statsWin')">□</button>
+        <button class="win-btn" style="font-weight:bold;" onclick="closeWin('statsWin')">✕</button>
+      </div>
+    </div>
+    <div class="win-menubar">
+      <span class="win-menu-item">File</span>
+      <span class="win-menu-item">View</span>
+    </div>
+    <div class="win-body" id="skillBars">
+      <div style="font-family:'VT323',monospace;font-size:16px;color:#000080;margin-bottom:8px;border-bottom:2px solid #000080;">SKILL TREE</div>
+      <div class="skill-row"><div class="skill-name-col">VIDEO EDITING</div><div class="skill-bar-bg"><div class="skill-bar-fill sb-pink" data-width="95"></div></div><div class="skill-pct">95%</div></div>
+      <div class="skill-row"><div class="skill-name-col">GAMING</div><div class="skill-bar-bg"><div class="skill-bar-fill sb-blue" data-width="90"></div></div><div class="skill-pct">90%</div></div>
+      <div class="skill-row"><div class="skill-name-col">HTML / CSS</div><div class="skill-bar-bg"><div class="skill-bar-fill sb-blue" data-width="80"></div></div><div class="skill-pct">80%</div></div>
+      <div class="skill-row"><div class="skill-name-col">JAVASCRIPT</div><div class="skill-bar-bg"><div class="skill-bar-fill sb-yellow" data-width="70"></div></div><div class="skill-pct">70%</div></div>
+      <div class="skill-row"><div class="skill-name-col">PYTHON</div><div class="skill-bar-bg"><div class="skill-bar-fill sb-green" data-width="60"></div></div><div class="skill-pct">60%</div></div>
+    </div>
+    <div class="win-statusbar">
+      <div class="status-panel">5 skills tracked</div>
+    </div>
+  </div>
+
+  <!-- ABOUT / README WINDOW -->
+  <div class="win-window" id="aboutWin" style="left:280px;top:100px;width:400px;height:300px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'aboutWin')">
+      <div class="win-title">📄 README.txt — Notepad</div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="minimizeWin('aboutWin')">_</button>
+        <button class="win-btn" onclick="maximizeWin('aboutWin')">□</button>
+        <button class="win-btn" style="font-weight:bold;" onclick="closeWin('aboutWin')">✕</button>
+      </div>
+    </div>
+    <div class="win-menubar">
+      <span class="win-menu-item">File</span>
+      <span class="win-menu-item">Edit</span>
+      <span class="win-menu-item">Format</span>
+      <span class="win-menu-item">Help</span>
+    </div>
+    <div class="win-body" style="background:#fff;padding:12px;">
+      <div class="readme">
+        <h2>ABOUT YUNNIBUNNY</h2>
+        <p>hey, i'm <span class="hl">yunnibunny</span> — gamer, video editor, and coder grinding across all three skill trees at once.</p>
+        <p>i live between the <span class="hl">timeline</span>, the <span class="hl">terminal</span>, and the <span class="hl">lobby</span>. whatever the medium — make it clean, make it hit.</p>
+        <p>currently levelling up my dev build while keeping the clip quality maxed. 🐰</p>
+        <h2>CONTACT</h2>
+        <p>open to collabs, editing commissions, and good vibes. double-click Contact.exe on the desktop!</p>
+        <h2>SECRETS</h2>
+        <p>psst... try typing <span class="hl">BUNNY</span> on your keyboard. or click the logo 5 times. 👀</p>
+      </div>
+    </div>
+    <div class="win-statusbar">
+      <div class="status-panel">README.txt</div>
+    </div>
+  </div>
+
+  <!-- ACHIEVEMENTS WINDOW -->
+  <div class="win-window" id="achWin" style="left:320px;top:140px;width:420px;height:340px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'achWin')">
+      <div class="win-title">🏆 Achievements — 4/6 Unlocked</div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="minimizeWin('achWin')">_</button>
+        <button class="win-btn" onclick="maximizeWin('achWin')">□</button>
+        <button class="win-btn" style="font-weight:bold;" onclick="closeWin('achWin')">✕</button>
+      </div>
+    </div>
+    <div class="win-menubar">
+      <span class="win-menu-item">File</span>
+      <span class="win-menu-item">View</span>
+    </div>
+    <div class="win-body">
+      <div class="ach-grid">
+        <div class="ach-card"><div class="ach-ico">🎬</div><div><div class="ach-star">⭐⭐⭐</div><div class="ach-title">CLIP GOD</div><div class="ach-sub">Edited 100+ videos without losing the vibe</div></div></div>
+        <div class="ach-card"><div class="ach-ico">🎮</div><div><div class="ach-star">⭐⭐</div><div class="ach-title">NO LIFE</div><div class="ach-sub">Clocked ∞ hours across multiple titles</div></div></div>
+        <div class="ach-card"><div class="ach-ico">💻</div><div><div class="ach-star">⭐⭐⭐</div><div class="ach-title">FIRST COMMIT</div><div class="ach-sub">Pushed code to GitHub for the first time</div></div></div>
+        <div class="ach-card"><div class="ach-ico">🌐</div><div><div class="ach-star">⭐</div><div class="ach-title">SITE LIVE</div><div class="ach-sub">Deployed a website to production</div></div></div>
+        <div class="ach-card locked"><div class="ach-ico">🏆</div><div><div class="ach-star">🔒</div><div class="ach-title">VIRAL CLIP</div><div class="ach-sub">Reach 1M views on a single video</div></div></div>
+        <div class="ach-card locked"><div class="ach-ico">🚀</div><div><div class="ach-star">🔒</div><div class="ach-title">SHIP IT</div><div class="ach-sub">Launch a full-stack app solo</div></div></div>
+      </div>
+    </div>
+    <div class="win-statusbar"><div class="status-panel">4 unlocked · 2 locked</div></div>
+  </div>
+
+  <!-- CONTACT WINDOW -->
+  <div class="win-window" id="contactWin" style="left:340px;top:160px;width:340px;height:280px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'contactWin')">
+      <div class="win-title">📬 Contact — yunnibunny</div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="minimizeWin('contactWin')">_</button>
+        <button class="win-btn" onclick="maximizeWin('contactWin')">□</button>
+        <button class="win-btn" style="font-weight:bold;" onclick="closeWin('contactWin')">✕</button>
+      </div>
+    </div>
+    <div class="win-menubar">
+      <span class="win-menu-item">File</span>
+      <span class="win-menu-item">Help</span>
+    </div>
+    <div class="win-body">
+      <div style="font-family:'VT323',monospace;font-size:15px;color:#000080;margin-bottom:10px;">
+        &gt; Open to collabs, commissions & good vibes
+      </div>
+      <div class="contact-list">
+        <a href="#" class="contact-item"><div class="contact-icon">🐦</div><div class="contact-name">Twitter / X</div><span class="contact-handle">@yunnibunny</span></a>
+        <a href="#" class="contact-item"><div class="contact-icon">▶️</div><div class="contact-name">YouTube</div><span class="contact-handle">yunnibunny</span></a>
+        <a href="#" class="contact-item"><div class="contact-icon">🟣</div><div class="contact-name">Twitch</div><span class="contact-handle">yunnibunny</span></a>
+        <a href="#" class="contact-item"><div class="contact-icon">💬</div><div class="contact-name">Discord</div><span class="contact-handle">yunnibunny</span></a>
+        <a href="#" class="contact-item"><div class="contact-icon">🐙</div><div class="contact-name">GitHub</div><span class="contact-handle">yunnibunny</span></a>
+      </div>
+    </div>
+    <div class="win-statusbar"><div class="status-panel">5 channels</div></div>
+  </div>
+
+  <!-- SECRET WINDOW -->
+  <div class="win-window" id="secretWin" style="left:300px;top:150px;width:380px;height:300px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'secretWin')">
+      <div class="win-title">🔒 secret.exe — UNLOCKED</div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="minimizeWin('secretWin')">_</button>
+        <button class="win-btn" onclick="maximizeWin('secretWin')">□</button>
+        <button class="win-btn" style="font-weight:bold;" onclick="closeWin('secretWin')">✕</button>
+      </div>
+    </div>
+    <div class="win-body" style="background:#000;text-align:center;padding:16px;">
+      <pre class="secret-ascii">
+ (\ /)
+ ( . .)  ♥
+ c(")(")
+      </pre>
+      <div class="secret-msg">U FOUND ME!!</div>
+      <div style="font-family:'VT323',monospace;font-size:16px;color:#ff69b4;margin-top:8px;">yunnibunny was here 🐰</div>
+      <div style="font-family:'VT323',monospace;font-size:14px;color:#555;margin-top:12px;">
+        secrets found:<br>
+        <span id="secretCount" style="color:#00ff00;">0 / 3</span>
+      </div>
+    </div>
+    <div class="win-statusbar" style="background:#000;border-color:#333;">
+      <div class="status-panel" style="background:#000;color:#00ff00;box-shadow:none;">ACCESS GRANTED</div>
+    </div>
+  </div>
+
+  <!-- CMD.EXE INTERACTIVE TERMINAL -->
+  <div class="win-window open" id="cmdWin" style="left:420px;top:60px;width:520px;height:380px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'cmdWin')">
+      <div class="win-title">🖤 C:\YUNNIBUNNY\CMD.EXE</div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="minimizeWin('cmdWin')">_</button>
+        <button class="win-btn" onclick="maximizeWin('cmdWin')">□</button>
+        <button class="win-btn" style="font-weight:bold;" onclick="closeWin('cmdWin')">✕</button>
+      </div>
+    </div>
+    <div style="height:calc(100% - 22px);display:flex;flex-direction:column;background:#000;">
+      <div id="cmdOutput" style="flex:1;overflow-y:auto;padding:8px 10px;font-family:'VT323',monospace;font-size:16px;color:#c0c0c0;line-height:1.6;scroll-behavior:smooth;">
+        <span style="color:#fff;">Microsoft(R) Windows 95<br>(C)Copyright YunniCorp 2025. All rights reserved.<br><br></span><span style="color:#aaa;">Type <span style="color:#ffff00;">HELP</span> to see all commands.<br><br></span>
+      </div>
+      <div style="display:flex;align-items:center;padding:4px 8px;border-top:1px solid #222;background:#000;gap:4px;">
+        <span id="cmdPrompt" style="color:#00ff00;font-family:'VT323',monospace;font-size:16px;white-space:nowrap;">C:\YUNNIBUNNY&gt;</span>
+        <input id="cmdInput" type="text" autocomplete="off" spellcheck="false" style="flex:1;background:transparent;border:none;outline:none;font-family:'VT323',monospace;font-size:16px;color:#fff;caret-color:#00ff00;padding:2px 4px;" placeholder="type a command..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- KONAMI WINDOW -->
+  <div class="win-window" id="konamiWin" style="left:280px;top:120px;width:380px;height:260px;">
+    <div class="win-titlebar" onmousedown="startDrag(event,'konamiWin')">
+      <div class="win-title">🎮 CHEAT CODE ACTIVATED</div>
+      <div class="win-controls">
+        <button class="win-btn" onclick="closeWin('konamiWin')">✕</button>
+      </div>
+    </div>
+    <div class="win-body" style="background:#000;text-align:center;padding:20px;">
+      <div style="font-size:48px;animation:cursorblink .5s step-end infinite;">🐰</div>
+      <div style="font-family:'Press Start 2P',monospace;font-size:12px;color:#ffff00;margin-top:12px;">KONAMI CODE!</div>
+      <div style="font-family:'VT323',monospace;font-size:16px;color:#00ff00;margin-top:8px;">↑↑↓↓←→←→BA</div>
+      <div style="font-family:'VT323',monospace;font-size:14px;color:#ff69b4;margin-top:8px;">+30 LIVES ADDED TO YUNNIBUNNY</div>
+      <div style="font-family:'VT323',monospace;font-size:13px;color:#555;margin-top:8px;">secret 1/3 found!</div>
+    </div>
+    <div class="win-statusbar" style="background:#000;border-color:#333;">
+      <div class="status-panel" style="background:#000;color:#ffff00;box-shadow:none;">CHEAT ENABLED</div>
+    </div>
+  </div>
+
+</div><!-- /desktop -->
+
+<!-- TASKBAR -->
+<div id="taskbar">
+  <button id="startBtn" onclick="toggleStartMenu()">
+    <span class="win-logo">🪟</span> <b>Start</b>
+  </button>
+  <div class="taskbar-sep"></div>
+  <button class="task-btn" onclick="openWin('profileWin')">🐰 My Profile</button>
+  <button class="task-btn" onclick="openWin('questsWin')">⚔️ Quests</button>
+  <button class="task-btn" onclick="openWin('codeWin')">💻 Terminal</button>
+  <button class="task-btn" onclick="openWin('cmdWin')">🖤 CMD</button>
+  <div id="clock">
+    🔊 <span id="clockTime">00:00</span>
+  </div>
+</div>
+
+<!-- START MENU -->
+<div id="startMenu">
+  <div class="sm-sidebar"><span>Windows 95</span></div>
+  <div class="sm-items">
+    <div class="sm-item" onclick="openWin('profileWin');toggleStartMenu()"><span class="sm-icon">🐰</span> My Profile</div>
+    <div class="sm-item" onclick="openWin('questsWin');toggleStartMenu()"><span class="sm-icon">⚔️</span> Quests</div>
+    <div class="sm-item" onclick="openWin('codeWin');toggleStartMenu()"><span class="sm-icon">💻</span> Terminal</div>
+    <div class="sm-item" onclick="openWin('cmdWin');toggleStartMenu()"><span class="sm-icon">🖤</span> CMD.exe</div>
+    <div class="sm-item" onclick="openWin('statsWin');toggleStartMenu()"><span class="sm-icon">📊</span> Stats</div>
+    <div class="sm-item" onclick="openWin('achWin');toggleStartMenu()"><span class="sm-icon">🏆</span> Achievements</div>
+    <div class="sm-item" onclick="openWin('aboutWin');toggleStartMenu()"><span class="sm-icon">📄</span> README</div>
+    <div class="sm-item" onclick="openWin('contactWin');toggleStartMenu()"><span class="sm-icon">📬</span> Contact</div>
+    <div class="sm-sep"></div>
+    <div class="sm-item" onclick="showAlert('🔌','Shutting down...\n\nJust kidding 🐰');toggleStartMenu()"><span class="sm-icon">🔌</span> Shut Down</div>
+  </div>
+</div>
+
+<!-- ALERT / DIALOG BOX -->
+<div id="alertBox">
+  <div class="win-titlebar">
+    <div class="win-title" id="alertTitle">⚠️ Alert</div>
+    <div class="win-controls"><button class="win-btn" style="font-weight:bold;" onclick="closeAlert()">✕</button></div>
+  </div>
+  <div class="alert-body">
+    <div class="alert-icon" id="alertIcon">⚠️</div>
+    <div class="alert-msg" id="alertMsg">Message here</div>
+  </div>
+  <div class="alert-footer"><button class="alert-ok" onclick="closeAlert()">OK</button></div>
+</div>
+
+<script>
+/* ══════════════════════════
+   BOOT SEQUENCE
+══════════════════════════ */
+const dosLines = [
+  {t:'YUNNIBUNNY BIOS v2.5 — Copyright (C) 2025 YunniCorp', c:'white', d:0},
+  {t:'CPU: BUNNY-486DX @ 66MHz', c:'white', d:200},
+  {t:'RAM: ∞ KB OK', c:'white', d:400},
+  {t:'', c:'', d:600},
+  {t:'Loading GAMER.SYS... OK', c:'green', d:800},
+  {t:'Loading EDITOR.SYS... OK', c:'green', d:1100},
+  {t:'Loading CODER.SYS... OK', c:'green', d:1400},
+  {t:'', c:'', d:1600},
+  {t:'Initialising PORTFOLIO.EXE...', c:'cyan', d:1800},
+  {t:'Checking VIBE.DAT... GOOD', c:'cyan', d:2100},
+  {t:'', c:'', d:2300},
+  {t:'C:\\> YUNNIBUNNY.EXE /load /profile', c:'yellow', d:2500},
+  {t:'', c:'', d:2700},
+  {t:'★ WELCOME, PLAYER ★', c:'pink', d:2900},
+  {t:'Starting Windows 95...', c:'white', d:3300},
+];
+
+const dosEl = document.getElementById('dosLines');
+const bootFill = document.getElementById('bootBarFill');
+let bootDone = false;
+
+dosLines.forEach(({t,c,d},i) => {
+  setTimeout(() => {
+    const p = document.createElement('p');
+    p.className = 'dos-line' + (c ? ' '+c : '');
+    p.textContent = t || ' ';
+    dosEl.appendChild(p);
+    void p.offsetWidth;
+    p.style.opacity = '1';
+    bootFill.style.width = ((i+1)/dosLines.length*100) + '%';
+  }, d);
+});
+
+setTimeout(() => {
+  document.getElementById('bootScreen').classList.add('gone');
+  triggerSkillBars();
+  triggerXpBar();
+}, 4000);
+
+// skip boot on click
+document.getElementById('bootScreen').addEventListener('click', () => {
+  document.getElementById('bootScreen').classList.add('gone');
+  triggerSkillBars();
+  triggerXpBar();
+});
+
+/* ══════════════════════════
+   CLOCK
+══════════════════════════ */
+function updateClock() {
+  const n = new Date();
+  const h = String(n.getHours()).padStart(2,'0');
+  const m = String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('clockTime').textContent = h+':'+m;
+}
+setInterval(updateClock, 1000); updateClock();
+
+/* ══════════════════════════
+   WINDOW MANAGEMENT
+══════════════════════════ */
+let topZ = 200;
+function focusWin(id) {
+  document.querySelectorAll('.win-window').forEach(w => w.classList.remove('focused'));
+  const w = document.getElementById(id);
+  w.style.zIndex = ++topZ;
+  w.classList.add('focused');
+}
+function openWin(id) {
+  const w = document.getElementById(id);
+  w.classList.add('open');
+  focusWin(id);
+  if(id==='statsWin') triggerSkillBars();
+  if(id==='profileWin') triggerXpBar();
+}
+function closeWin(id) { document.getElementById(id).classList.remove('open'); }
+function minimizeWin(id) { document.getElementById(id).classList.remove('open'); }
+let maximizedWin = null;
+function maximizeWin(id) {
+  const w = document.getElementById(id);
+  if(maximizedWin === id) {
+    w.style.cssText = w._prevStyle || '';
+    maximizedWin = null;
+  } else {
+    w._prevStyle = w.style.cssText;
+    w.style.cssText = 'left:0;top:20px;width:100vw;height:calc(100vh - 54px);display:block;z-index:'+(++topZ);
+    maximizedWin = id;
+  }
+  focusWin(id);
+}
+document.querySelectorAll('.win-window').forEach(w => {
+  w.addEventListener('mousedown', () => focusWin(w.id));
+});
+
+/* DRAG */
+let drag = null;
+function startDrag(e, id) {
+  const w = document.getElementById(id);
+  focusWin(id);
+  const startX = e.clientX - w.offsetLeft;
+  const startY = e.clientY - w.offsetTop;
+  drag = { el: w, ox: startX, oy: startY };
+}
+document.addEventListener('mousemove', e => {
+  if (!drag) return;
+  drag.el.style.left = (e.clientX - drag.ox) + 'px';
+  drag.el.style.top = Math.max(20, e.clientY - drag.oy) + 'px';
+});
+document.addEventListener('mouseup', () => drag = null);
+
+/* ══════════════════════════
+   START MENU
+══════════════════════════ */
+function toggleStartMenu() {
+  document.getElementById('startMenu').classList.toggle('open');
+  document.getElementById('startBtn').classList.toggle('pressed');
+}
+document.addEventListener('click', e => {
+  if(!e.target.closest('#startMenu') && !e.target.closest('#startBtn')) {
+    document.getElementById('startMenu').classList.remove('open');
+    document.getElementById('startBtn').classList.remove('pressed');
+  }
+});
+
+/* ══════════════════════════
+   DESKTOP ICONS
+══════════════════════════ */
+function selectIcon(el) {
+  document.querySelectorAll('.d-icon').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+}
+document.addEventListener('click', e => {
+  if(!e.target.closest('.d-icon')) document.querySelectorAll('.d-icon').forEach(i => i.classList.remove('selected'));
+});
+
+/* ══════════════════════════
+   QUEST FILTER
+══════════════════════════ */
+function filterQuests(btn, filter) {
+  document.querySelectorAll('.flt-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.quest-item').forEach(q => {
+    q.style.display = (filter==='all' || q.dataset.cat===filter) ? 'flex' : 'none';
+  });
+}
+
+/* ══════════════════════════
+   TERMINAL TABS
+══════════════════════════ */
+function switchTab(tab, name) {
+  document.querySelectorAll('.twtab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.cp').forEach(p => p.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+/* ══════════════════════════
+   SKILL BARS + XP
+══════════════════════════ */
+function triggerSkillBars() {
+  document.querySelectorAll('.skill-bar-fill').forEach(b => b.style.width = b.dataset.width + '%');
+}
+function triggerXpBar() {
+  const xp = document.getElementById('xpFill');
+  if(xp) xp.style.width = xp.dataset.width + '%';
+}
+
+/* ══════════════════════════
+   ALERT BOX
+══════════════════════════ */
+function showAlert(icon, msg) {
+  document.getElementById('alertIcon').textContent = icon;
+  document.getElementById('alertMsg').textContent = msg;
+  document.getElementById('alertBox').classList.add('open');
+}
+function closeAlert() { document.getElementById('alertBox').classList.remove('open'); }
+
+/* ══════════════════════════
+   RIPPLE CLICK EFFECT
+══════════════════════════ */
+document.addEventListener('click', e => {
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  r.style.left = e.clientX + 'px';
+  r.style.top = e.clientY + 'px';
+  document.body.appendChild(r);
+  setTimeout(() => r.remove(), 400);
+});
+
+/* ══════════════════════════
+   CMD.EXE TERMINAL ENGINE
+══════════════════════════ */
+const cmdOutput = document.getElementById('cmdOutput');
+const cmdInput  = document.getElementById('cmdInput');
+let cmdHistory = [], cmdHistIdx = -1;
+
+const CMD_COMMANDS = {
+  help: () => `<span style="color:#ffff00;">AVAILABLE COMMANDS:</span><br>
+<span style="color:#00ffff;">HELP</span>         — show this list<br>
+<span style="color:#00ffff;">ABOUT</span>        — who is yunnibunny?<br>
+<span style="color:#00ffff;">SKILLS</span>       — list skill tree<br>
+<span style="color:#00ffff;">QUESTS</span>       — active quest log<br>
+<span style="color:#00ffff;">CONTACT</span>      — get socials<br>
+<span style="color:#00ffff;">STATUS</span>       — current player status<br>
+<span style="color:#00ffff;">ACHIEVEMENTS</span> — unlocked list<br>
+<span style="color:#00ffff;">OPEN &lt;app&gt;</span>   — open a window (e.g. OPEN STATS)<br>
+<span style="color:#00ffff;">PLAY</span>         — start a mini game<br>
+<span style="color:#00ffff;">BUNNY</span>        — 🐰<br>
+<span style="color:#00ffff;">CLEAR</span>        — clear the terminal<br>
+<span style="color:#00ffff;">DATE</span>         — current date/time<br>
+<span style="color:#00ffff;">VER</span>          — system version<br>`,
+
+  about: () => `<span style="color:#ff69b4;">== YUNNIBUNNY.EXE ==</span><br>
+hey, i'm yunnibunny — gamer, video editor,<br>
+and coder grinding all three skill trees at once.<br><br>
+i live between the timeline, the terminal,<br>
+and the lobby. make it clean. make it hit. 🐰<br>`,
+
+  skills: () => `<span style="color:#ffff00;">SKILL TREE — LOADED</span><br>
+<span style="color:#ff69b4;">VIDEO EDITING</span>  ████████████████████ 95%<br>
+<span style="color:#00ffff;">GAMING        </span>  ██████████████████░░ 90%<br>
+<span style="color:#00ffff;">HTML / CSS    </span>  ████████████████░░░░ 80%<br>
+<span style="color:#ffff00;">JAVASCRIPT    </span>  ██████████████░░░░░░ 70%<br>
+<span style="color:#00ff00;">PYTHON        </span>  ████████████░░░░░░░░ 60%<br>`,
+
+  quests: () => `<span style="color:#ffff00;">ACTIVE QUEST LOG</span><br>
+<span style="color:#ff69b4;">[S]</span> 🎬 MONTAGE EDITS      — premiere / resolve<br>
+<span style="color:#00ffff;">[A]</span> 🎮 GAMEPLAY CLIPS     — fps / rpg / variety<br>
+<span style="color:#ff69b4;">[S]</span> ✂️  FULL PRODUCTION    — after fx / photoshop<br>
+<span style="color:#00ffff;">[A]</span> 🌐 WEB PROJECTS       — js / html / css<br>
+<span style="color:#00ff00;">[B]</span> 🤖 SCRIPTS &amp; AUTOMATION — python / node<br>`,
+
+  contact: () => `<span style="color:#ffff00;">CONTACT CHANNELS</span><br>
+🐦 Twitter/X  — @yunnibunny<br>
+▶️  YouTube    — yunnibunny<br>
+🟣 Twitch     — yunnibunny<br>
+💬 Discord    — yunnibunny<br>
+🐙 GitHub     — yunnibunny<br><br>
+<span style="color:#aaa;">open to collabs, commissions & good vibes</span><br>`,
+
+  status: () => {
+    const n = new Date();
+    return `<span style="color:#00ff00;">● ONLINE</span><br>
+PLAYER   : yunnibunny<br>
+RANK     : ELITE III<br>
+LEVEL    : 42<br>
+XP       : 8420 / 10000<br>
+COLLABS  : <span style="color:#00ff00;">OPEN</span><br>
+TIME     : ${n.toLocaleTimeString()}<br>`;
+  },
+
+  achievements: () => `<span style="color:#ffff00;">ACHIEVEMENTS — 4/6 UNLOCKED</span><br>
+<span style="color:#ffd700;">⭐⭐⭐</span> 🎬 CLIP GOD      — edited 100+ videos<br>
+<span style="color:#c0c0c0;">⭐⭐</span>   🎮 NO LIFE       — ∞ hours logged<br>
+<span style="color:#ffd700;">⭐⭐⭐</span> 💻 FIRST COMMIT  — pushed to github<br>
+<span style="color:#cd7f32;">⭐</span>    🌐 SITE LIVE     — deployed to prod<br>
+<span style="color:#555;">🔒</span>    🏆 VIRAL CLIP    — 1M views (locked)<br>
+<span style="color:#555;">🔒</span>    🚀 SHIP IT       — full-stack (locked)<br>`,
+
+  date: () => {
+    const n = new Date();
+    return `Current date/time: <span style="color:#00ffff;">${n.toLocaleString()}</span><br>`;
+  },
+
+  ver: () => `<span style="color:#fff;">YUNNIBUNNY.EXE Version 2.5.0</span><br>
+<span style="color:#aaa;">Built with HTML, CSS & JS<br>Running on Windows 95 (YunniEdition)<br>RAM: ∞ KB FREE</span><br>`,
+
+  bunny: () => {
+    unlockSecret(2); revealSecretIcon();
+    return `<span style="color:#ff69b4;">
+ (\\ /)
+ ( . .)  ♥
+ c(")(") </span><br>
+<span style="color:#ffff00;">U FOUND A SECRET!! 🐰</span><br>
+<span style="color:#555;">(secret icon appeared on desktop...)</span><br>`;
+  },
+
+  clear: () => { cmdOutput.innerHTML = ''; return null; },
+
+  play: () => {
+    cmdPrint(`<span style="color:#ffff00;">MINI GAME: GUESS THE NUMBER</span><br>
+<span style="color:#aaa;">I'm thinking of a number 1–10.<br>Type <span style="color:#00ffff;">GUESS &lt;number&gt;</span> to play!</span><br>`);
+    window._guessTarget = Math.floor(Math.random()*10)+1;
+    window._guessMode = true;
+    return null;
+  },
+
+  open: (arg) => {
+    const map = { stats:'statsWin', profile:'profileWin', quests:'questsWin',
+      terminal:'codeWin', contact:'contactWin', readme:'aboutWin',
+      achievements:'achWin', ach:'achWin', secret:'secretWin' };
+    const key = (arg||'').toLowerCase();
+    if(map[key]){ openWin(map[key]); return `<span style="color:#00ff00;">Opening ${arg.toUpperCase()}...</span><br>`; }
+    return `<span style="color:#ff4444;">Unknown app: ${arg||'(none)'}. Try: stats, profile, quests, terminal, contact, readme, achievements</span><br>`;
+  },
+};
+
+function cmdPrint(html) {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  cmdOutput.appendChild(div);
+  cmdOutput.scrollTop = cmdOutput.scrollHeight;
+}
+
+function runCmd(raw) {
+  const line = raw.trim();
+  if(!line) return;
+  cmdHistory.unshift(line); cmdHistIdx = -1;
+
+  // echo the input
+  cmdPrint(`<span style="color:#00ff00;">C:\\YUNNIBUNNY&gt;</span> <span style="color:#fff;">${line}</span>`);
+
+  const parts = line.split(/\s+/);
+  const cmd = parts[0].toLowerCase();
+  const arg = parts.slice(1).join(' ');
+
+  // guess mode
+  if(window._guessMode && cmd === 'guess') {
+    const n = parseInt(arg);
+    if(isNaN(n)) { cmdPrint(`<span style="color:#ff4444;">Type GUESS &lt;number&gt; e.g. GUESS 7</span><br>`); return; }
+    if(n === window._guessTarget) {
+      cmdPrint(`<span style="color:#00ff00;">🎉 CORRECT!! It was ${n}! You win! 🐰</span><br>`);
+      window._guessMode = false; window._guessTarget = null;
+      unlockSecret(3);
+    } else if(n < window._guessTarget) {
+      cmdPrint(`<span style="color:#ffff00;">Too low! Try higher.</span><br>`);
+    } else {
+      cmdPrint(`<span style="color:#ffff00;">Too high! Try lower.</span><br>`);
+    }
+    return;
+  }
+
+  if(CMD_COMMANDS[cmd]) {
+    const out = CMD_COMMANDS[cmd](arg);
+    if(out !== null) cmdPrint(out + `<span style="color:#00ff00;">C:\\YUNNIBUNNY&gt;</span> `);
+    else if(cmd !== 'clear') cmdPrint(`<span style="color:#00ff00;">C:\\YUNNIBUNNY&gt;</span> `);
+  } else {
+    cmdPrint(`<span style="color:#ff4444;">'${cmd}' is not recognized.<br>Type <span style="color:#ffff00;">HELP</span> for a list of commands.</span><br><span style="color:#00ff00;">C:\\YUNNIBUNNY&gt;</span> `);
+  }
+}
+
+// focus input when clicking the window
+document.getElementById('cmdWin').addEventListener('click', () => cmdInput.focus());
+
+cmdInput.addEventListener('keydown', e => {
+  if(e.key === 'Enter') {
+    runCmd(cmdInput.value);
+    cmdInput.value = '';
+  } else if(e.key === 'ArrowUp') {
+    e.preventDefault();
+    if(cmdHistIdx < cmdHistory.length-1) cmdInput.value = cmdHistory[++cmdHistIdx];
+  } else if(e.key === 'ArrowDown') {
+    e.preventDefault();
+    if(cmdHistIdx > 0) cmdInput.value = cmdHistory[--cmdHistIdx];
+    else { cmdHistIdx = -1; cmdInput.value = ''; }
+  }
+});
+
+// auto-focus CMD on load after boot
+setTimeout(() => cmdInput.focus(), 4100);
+
+/* ══════════════════════════
+   SECRET 1: KONAMI CODE
+══════════════════════════ */
+const konamiSeq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let ki = 0;
+document.addEventListener('keydown', e => {
+  ki = e.key === konamiSeq[ki] ? ki+1 : (e.key===konamiSeq[0]?1:0);
+  if(ki === konamiSeq.length) {
+    openWin('konamiWin');
+    unlockSecret(1);
+    ki = 0;
+  }
+  // Secret 2: type BUNNY
+  checkTypedWord(e.key);
+});
+
+/* ══════════════════════════
+   SECRET 2: TYPE "BUNNY"
+══════════════════════════ */
+let typedBuffer = '';
+function checkTypedWord(key) {
+  if(key.length === 1) typedBuffer += key.toLowerCase();
+  else typedBuffer = '';
+  if(typedBuffer.includes('bunny')) {
+    typedBuffer = '';
+    unlockSecret(2);
+    revealSecretIcon();
+    showAlert('🐰', 'U typed BUNNY!!\n\nSecret icon unlocked on desktop 👀');
+  }
+  if(typedBuffer.length > 20) typedBuffer = typedBuffer.slice(-10);
+}
+
+/* ══════════════════════════
+   SECRET 3: CLICK LOGO 5×
+══════════════════════════ */
+let logoClicks = 0;
+const taskbarBtns = document.querySelectorAll('.task-btn');
+// attach to first task btn (My Profile) as logo stand-in
+if(taskbarBtns[0]) {
+  taskbarBtns[0].addEventListener('click', () => {
+    logoClicks++;
+    if(logoClicks >= 5) {
+      logoClicks = 0;
+      unlockSecret(3);
+      showAlert('✨', 'You clicked 5 times!!\n\nSecret 3 found: yunnibunny is watching 👀🐰');
+    }
+  });
+}
+
+/* ══════════════════════════
+   SECRET TRACKER
+══════════════════════════ */
+let secretsFound = new Set();
+function unlockSecret(n) {
+  secretsFound.add(n);
+  document.getElementById('secretCount').textContent = secretsFound.size + ' / 3';
+}
+function revealSecretIcon() {
+  document.getElementById('secretIcon').style.display = 'flex';
+}
+
+/* ══════════════════════════
+   DESELECT ON DESKTOP CLICK
+══════════════════════════ */
+document.getElementById('desktop').addEventListener('click', e => {
+  if(e.target.id === 'desktop') selectIcon(document.createElement('div'));
+});
+</script>
+</body>
+</html>
